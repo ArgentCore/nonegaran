@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import { CartBadge } from "@/components/cart/CartBadge";
 import { CartRefresher } from "@/components/cart/CartRefresher";
 import { UserMenu } from "./UserMenu";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const primaryNav = [
   { href: "/ketabha", label: "کتاب‌ها" },
@@ -19,7 +20,7 @@ export default function Header() {
         <Link href="/" className="font-display text-2xl hover:text-[var(--link)] transition-colors">
           نونگاران
         </Link>
-        
+
         <nav aria-label="ناوبری اصلی" className="hidden md:block">
           <ul className="flex items-center gap-8 text-sm">
             {primaryNav.map((item) => (
@@ -36,6 +37,7 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <Link
             href="/ketabha"
             aria-label="جستجوی کتاب"
