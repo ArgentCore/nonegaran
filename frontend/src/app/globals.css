@@ -132,6 +132,7 @@ body {
 
 .font-display {
   font-family: var(--font-naskh), serif;
+}
 
 /* Skip Link */
 .skip-link {
@@ -149,6 +150,4 @@ body {
 
 .skip-link:focus {
   top: 0;
-}
-
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
+import Link from "next/link"
 import { resendEmail } from "@/lib/actions/emails"
 
 interface Props {
@@ -94,12 +95,12 @@ export function EmailPreview({ email }: Props) {
           >
             {isPending ? "در حال ارسال..." : "ارسال مجدد"}
           </button>
-          <a
+          <Link
             href="/admin/emails"
             className="rounded-[var(--radius-control)] border border-[var(--hairline)] px-4 py-2 text-sm hover:bg-[var(--surface-raised)]"
           >
             بازگشت به لیست
-          </a>
+          </Link>
         </div>
         {error && (
           <p className="mt-2 text-sm text-[var(--color-clay)]">{error}</p>

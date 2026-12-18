@@ -6,6 +6,32 @@ Last updated: 2026-12-18
 
 ---
 
+## Design collaboration protocol (agreed with user)
+
+1. The user directs layout: section order, position, and visual direction. Do not change layout without an explicit instruction.
+2. The user may send components, screenshots, source code, templates, animations, or reference links one section at a time. Do not assume all resources arrive at once.
+3. Before integration, analyze each component: structure, styles, animations, dependencies, behavior, and technical requirements.
+4. Integrate into the user's layout and adapt size, style, and behavior to the site design. Do not paste components unchanged.
+5. Keep all components inside one design system so the site looks consistent.
+6. Preserve current features, routing, responsiveness, accessibility, and architecture.
+7. After each implementation, present the result for review and repeat until the user approves.
+8. Remember approved designs and keep each new component consistent with them.
+
+---
+
+## Phase 2A — Stabilization
+
+Status: In Progress
+
+- [Confirmed] Fixed malformed CSS nesting in `frontend/src/app/globals.css`; `.skip-link` rules now apply.
+- [Confirmed] Fixed all 4 lint errors and 3 warnings (`ThemeToggle`, `DiscountBox`, `DiscountTicket`, `EmailPreview`, unused imports). `npm run lint` passes with 0 problems.
+- [Confirmed] Added root `error.tsx` and homepage metadata; added `frontend/.env.example`.
+- [Confirmed] `npx tsc --noEmit` passes; `npm test` passes (11 files, 53 tests).
+- [Pending] Production build with a reachable PostgreSQL database (no database in sandbox yet).
+- [Pending] Security and data-integrity fixes (Phase 2B).
+
+---
+
 ## Phase 1 — Project Discovery and Assessment
 
 Status: Completed (report delivered, awaiting user decision on next phase)

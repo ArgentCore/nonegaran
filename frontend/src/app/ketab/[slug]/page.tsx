@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, BookOpen, Calendar, Ruler, Hash } from "lucide-react";
 import { getBookBySlug, getBooks } from "@/lib/data/books";
-import { toOldBook, toOldBooks } from "@/lib/data/mapper";
+import { toOldBook } from "@/lib/data/mapper";
 import { formatToman } from "@/lib/format";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection"

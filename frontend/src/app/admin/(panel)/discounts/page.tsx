@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { getAllDiscounts } from "@/lib/data/discounts"
+import { getAllDiscounts, getCurrentTime } from "@/lib/data/discounts"
 import { DiscountTicket } from "@/components/admin/DiscountTicket"
 
 export const metadata = {
@@ -8,10 +8,11 @@ export const metadata = {
 
 export default async function AdminDiscountsPage() {
   const discounts = await getAllDiscounts()
+  const now = getCurrentTime()
 
   const active = discounts.filter((d) => d.isActive).length
   const expired = discounts.filter(
-    (d) => d.expiresAt && new Date(d.expiresAt) < new Date()
+    (d) => d.expiresAt && new Date(d.expiresAt).getTime() < now
   ).length
 
   return (
@@ -38,7 +39,7 @@ export default async function AdminDiscountsPage() {
       ) : (
         <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {discounts.map((d) => (
-            <DiscountTicket key={d.id} discount={d} />
+            <DiscountTicket key={d.id} discount={d} now={now} />
           ))}
         </div>
       )}

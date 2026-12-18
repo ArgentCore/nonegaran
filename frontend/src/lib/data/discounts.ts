@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma"
-import type { Prisma, DiscountType } from "@prisma/client"
+import type { Prisma } from "@prisma/client"
 
 export const discountInclude = {
   user: {
@@ -17,6 +17,10 @@ export interface DiscountCalculation {
   discountAmount?: number
   code?: string
   countdown?: { seconds: number; label: string }
+}
+
+export function getCurrentTime(): number {
+  return Date.now()
 }
 
 export async function getDiscountById(id: string): Promise<DiscountWithUser | null> {

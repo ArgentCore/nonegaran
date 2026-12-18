@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import BookCover from "@/components/book/BookCover";
 import { getFeaturedBooks } from "@/lib/data/books";
 import { toOldBooks } from "@/lib/data/mapper";
+
+export const metadata: Metadata = {
+  title: "نونگاران | خانه‌ی نشر",
+  description:
+    "نونگاران، ناشر کتاب‌های ادبیات و اندیشه — کتاب‌هایی که برای ذهن نان می‌شوند.",
+};
 
 export default async function HomePage() {
   const featured = toOldBooks(await getFeaturedBooks(5));

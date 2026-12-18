@@ -52,6 +52,7 @@ export function ReviewStep({
       <section className="rounded-[var(--radius-control)] border border-[var(--hairline)] p-4">
         <h3 className="mb-3 font-display text-lg">کد تخفیف</h3>
         <DiscountBox
+          key={appliedDiscount?.code ?? "none"}
           applied={appliedDiscount}
           onApply={onApplyDiscount}
           onRemove={onRemoveDiscount}

@@ -6,9 +6,10 @@ import type { DiscountWithUser } from "@/lib/data/discounts"
 
 interface Props {
   discount: DiscountWithUser
+  now: number
 }
 
-export function DiscountTicket({ discount }: Props) {
+export function DiscountTicket({ discount, now }: Props) {
   const [isActive, setIsActive] = useState(discount.isActive)
   const [error, setError] = useState("")
   const [isPending, startTransition] = useTransition()
@@ -30,7 +31,7 @@ export function DiscountTicket({ discount }: Props) {
 
   function countdownLabel(): string | null {
     if (!discount.expiresAt) return null
-    const diff = new Date(discount.expiresAt).getTime() - Date.now()
+    const diff = new Date(discount.expiresAt).getTime() - now
     if (diff <= 0) return "منقضی شده"
     const d = Math.floor(diff / 86400000)
     const h = Math.floor((diff % 86400000) / 3600000)

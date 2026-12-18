@@ -23,17 +23,15 @@ function formatRemaining(totalSeconds: number): string {
 export function DiscountBox({ applied, onApply, onRemove }: DiscountBoxProps) {
   const [code, setCode] = useState("")
   const [error, setError] = useState("")
-  const [remaining, setRemaining] = useState<number | null>(null)
+  const [remaining, setRemaining] = useState<number | null>(
+    applied?.countdown?.seconds ?? null
+  )
   const [isPending, startTransition] = useTransition()
 
   useEffect(() => {
-    if (!applied?.countdown) {
-      setRemaining(null)
-      return
-    }
-    setRemaining(applied.countdown.seconds)
+    if (!applied?.countdown) return
     const timer = setInterval(() => {
-      setRemaining((prev) => (prev === null ? null : prev - 1))
+      setRemaining((prev) => (prev === null ? null : Math.max(0, prev - 1)))
     }, 1000)
     return () => clearInterval(timer)
   }, [applied])

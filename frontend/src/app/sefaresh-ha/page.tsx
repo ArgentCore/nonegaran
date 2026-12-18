@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation"
 import Link from "next/link"
 import { auth } from "@/auth"
-import { getOrdersByUserId, orderStatusLabels } from "@/lib/data/orders"
+import { getOrdersByUserId } from "@/lib/data/orders"
 import { OrderTimeline } from "@/components/orders/OrderTimeline"
 
 export const metadata = {
