@@ -1,0 +1,106 @@
+# PROGRESS — Nonegaran
+
+Central development progress log. Status values: Completed / In Progress / Pending / Blocked / Needs Approval.
+
+Last updated: 2026-12-18
+
+---
+
+## Phase 1 — Project Discovery and Assessment
+
+Status: Completed (report delivered, awaiting user decision on next phase)
+
+### Verified environment
+
+- Branch: `main`, matches GitHub `origin/main` (`6b540cf`) with 0 commits ahead / 0 behind.
+- Git history: 33 commits, Conventional Commits used, working tree clean before this file.
+- Stack: Next.js 16.3.4 (App Router, Turbopack), React 19.2.8, TypeScript 5 (strict), Prisma 6.12 + PostgreSQL, NextAuth v5 beta 32 (JWT), Tailwind CSS v4, Zod 4, bcryptjs, Resend SDK, lucide-react, date-fns-jalali, Vitest 3.2.7.
+- Repository layout: `frontend/` (sole application), `docs/`, `docker-compose.yml`. No `backend/` folder exists, although README says Laravel is planned.
+- Fonts: self-hosted Vazirmatn (woff2) and Noto Naskh Arabic (ttf) via `next/font/local`.
+- No `.env`, `.env.example`, or `.github/` directory in the repository.
+
+### Checks executed
+
+| Check | Command | Result |
+|---|---|---|
+| Install | `npm install` | Pass (429 packages) |
+| TypeScript | `npx tsc --noEmit` | Pass (0 errors) |
+| Unit tests | `npm test` | Pass — 11 files, 53 tests |
+| Lint | `npm run lint` | **Fail** — 4 errors, 3 warnings |
+| Production build | `npm run build` with placeholder `DATABASE_URL` | **Fail** — `generateStaticParams` in `/ketab/[slug]` queries the database at build time; no database server in this environment. Compile + TypeScript steps passed. |
+| Database | not started (no Docker in sandbox) | Not verified at runtime |
+
+Lint errors:
+1. `src/components/checkout/DiscountBox.tsx` — setState called synchronously inside effect (2 places).
+2. `src/components/admin/EmailPreview.tsx` — `<a>` used for internal link (`/admin/emails/`), must use `next/link`.
+3. A `react-hooks/purity` error calling an impure function during render (discount countdown helper).
+
+### Verified functionality
+
+- Public pages: `/`, `/ketabha`, `/ketab/[slug]`, `/nevisandegan`, `/nevisandegan/[slug]`, `/darbare-ma`, `/vaghti`, `/pakhsh`, `/pazireshe-asar`, `/tamas`, `/sabtenam`, `/vorood`, `/design-system`.
+- Catalog: server query of published books; search/filter/sort runs in memory on the client component after loading all published books.
+- Book detail: cover rendering, price, stock/preorder state, add-to-cart, wishlist toggle, reviews section, static params.
+- Cart: guest cart via httpOnly cookie, user cart, merge on login, quantity update (max 99), remove, count refresh.
+- Checkout: address form, discount code validation, order creation (`paymentMethod: "mock"`), cart clear, optional address save, free gift coupon `GIFT-<id8>`, confirmation email (fire-and-forget through EmailLog outbox).
+- Orders: `/sefaresh-ha` (requires login), receipt page, thank-you page, admin order list and status update with status emails.
+- Discounts: admin CRUD, activation toggle, percentage/fixed, limits, expiry, per-user assignment, countdown.
+- Reviews: customer create (one per user per book, pending moderation), admin moderation queue.
+- Wishlist: toggle action, navbar badge, wishlist page, back-in-stock email service.
+- Emails: EmailLog outbox, mock mode when `RESEND_API_KEY` is absent, admin log list/preview/resend.
+- Admin: NextAuth login with rate limit, `/admin/dashboard`, books/authors/categories CRUD, orders, discounts, reviews, emails. Protected in three layers (middleware, panel layout, per-action admin check).
+- Seed script: populates categories, authors, books from `src/data/books.ts`, and an admin user.
+
+### Verified gaps and defects (prioritized)
+
+**Security / data integrity**
+1. `issueGiftCoupon(orderId)` is exported from a `"use server"` file without authentication. Any client can call it with an arbitrary order ID. Gift code is predictable from the order ID prefix.
+2. Guest checkout creates a `User` with `passwordHash: "!unactivated"`. Registration for that same email claims the account. Anyone who registers with a guest buyer's email gets the guest's order history and saved address. No email verification exists.
+3. Receipt and thank-you pages allow any unauthenticated visitor with the order UUID to see recipient name, phone, and full address. No ownership check for guests.
+4. Order creation is not transactional: order insert, discount usage increment, cart clear, and address save are separate writes. Discount usage limits are checked before insert (race condition possible).
+5. `validateDiscountCode` and order-time discount logic duplicate rules; guest users cannot be checked for per-user limits consistently.
+6. `auth.ts` creates a second `PrismaClient` instead of using `src/lib/prisma.ts`, and imports it at module top level while `middleware.ts` imports `auth` (Edge runtime risk with Prisma engine).
+7. Rate limit map is unbounded (memory growth) and per-process only. Login does not normalize email to lowercase, while registration does.
+8. No security headers in `next.config.ts` (CSP, HSTS, X-Content-Type-Options, Referrer-Policy). Next 16 build warns that `middleware.ts` is deprecated in favor of `proxy.ts`.
+9. Default admin password `REDACTED` is hard-coded in `prisma/seed.ts` and present in Git history (already documented in `SECURITY.md`).
+10. No CSRF/origin hardening beyond Server Actions defaults; no audit log.
+
+**Code / build quality**
+11. `src/app/globals.css` has a malformed block: `.font-display` is not closed before `.skip-link`, so skip-link styles are nested under `.font-display` and do not apply as intended.
+12. Lint fails with 4 errors (see above).
+13. Build requires a reachable database because of `generateStaticParams` and dynamic DB pages; no graceful fallback.
+14. No `error.tsx`, `loading.tsx`, or `global-error.tsx` anywhere.
+15. `src/app/page.tsx` (home) has no metadata export; several pages lack per-page metadata.
+16. No `robots.ts`, `sitemap.ts`, or Open Graph images.
+17. No pagination in admin lists, catalog, or order history. Catalog loads every published book on each request.
+18. Only component-level/server-action tests exist (pure logic + a few mocks). No tests for auth, order creation, cart actions, or admin authorization. No E2E tests.
+19. Payment is a mock. No real gateway (Zarinpal/IDPay/Stripe) integration.
+20. Image management: only a URL/string field for cover; no upload pipeline; `next.config` has no `images.remotePatterns`.
+21. No newsletter backend, no submissions backend (pages are informational only).
+22. `README.md` is outdated: claims Laravel backend, says only Design System phase 1 is done, lists no env vars, no seed/migration/DB steps.
+23. No `CHANGELOG.md`, `CONTRIBUTING.md`, `LICENSE`, `.env.example`, CI workflow, PR template, or issue templates.
+24. `docs/decisions.md` contains literal escaped Markdown (`\#`, `\*`) and is unreadable when rendered.
+25. `HANDOFF.md` and `SECURITY.md` live inside `frontend/` while `docs/` holds only two files; documentation is scattered.
+
+### Visual design assessment (source-level only; no browser run)
+
+- Strengths: coherent "wheat & ink" token set with verified contrast fixes, self-hosted Persian fonts, RTL layout, reduced-motion support, skip link, focus-visible ring, asymmetric homepage grid, receipt page with distinctive metaphor, theme toggle with animation, light/dark tokens.
+- Weaknesses (to verify in browser later): skip-link styling broken by CSS nesting bug; catalog filtering happens client-side with the full dataset; mobile navigation lacks a menu for `primaryNav` (hidden below `md`, only icons remain); header nav items do not show an active state; no loading skeletons; no empty/error states at route level.
+
+### Highest-priority next steps
+
+1. Phase 2A — Stabilize the build: fix `globals.css`, lint errors, metadata gaps, `.env.example`, and make the build resilient when the DB is absent (or document the DB requirement). Verify build with a real local Postgres (needs Docker or a reachable DB).
+2. Phase 2B — Security and data integrity: close the guest-account claim path (email verification or one-time claim token), authorize/remove `issueGiftCoupon` exposure, add ownership checks on receipt/thank-you, wrap order creation in a transaction, normalize login email, harden rate limiting, add security headers, add `images.remotePatterns`.
+3. Phase 2C — Repository professionalization: rewrite `README.md`, add `.env.example`, `CHANGELOG.md`, `CONTRIBUTING.md`, CI workflow (typecheck, lint, test, build with Postgres service), move/reorganize docs, fix `docs/decisions.md`.
+4. Phase 2D — Testing: add action-level tests (cart, order, auth guards) and a minimal E2E smoke test if approved.
+5. Phase 3 — Design collaboration with the user (page-by-page, browser review).
+6. Phase 4+ — Feature completion: real payment gateway, pagination, image uploads, submissions, newsletter, search service, then optimization and deployment.
+
+### Blockers / required approvals
+
+- Running the app with a real database requires starting PostgreSQL. Docker is unavailable in this sandbox; options are to install/launch Postgres locally or use a connection string supplied by the user.
+- Real payment gateway and email provider need credentials/account choices from the user.
+- Any Git history rewriting (to remove the leaked default password) needs explicit approval.
+
+### Next phase recommendation
+
+Phase 2A (stabilization) followed by Phase 2B (security/data integrity). Both are low-risk and need no destructive action.
