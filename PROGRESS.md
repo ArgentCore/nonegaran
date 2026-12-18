@@ -27,7 +27,7 @@ Status: In Progress
 - [Confirmed] Fixed all 4 lint errors and 3 warnings (`ThemeToggle`, `DiscountBox`, `DiscountTicket`, `EmailPreview`, unused imports). `npm run lint` passes with 0 problems.
 - [Confirmed] Added root `error.tsx` and homepage metadata; added `frontend/.env.example`.
 - [Confirmed] `npx tsc --noEmit` passes; `npm test` passes (11 files, 53 tests).
-- [Pending] Production build with a reachable PostgreSQL database (no database in sandbox yet).
+- [Confirmed] Production build with PostgreSQL 16 (Docker on user's Windows machine, port 5433): `prisma db push` and `prisma db seed` succeeded; `npm run build` passed — compile, TypeScript, page data, 52/52 static pages, all routes listed. The only warning is the Next 16 `middleware` → `proxy` deprecation.
 - [Pending] Security and data-integrity fixes (Phase 2B).
 
 ---
