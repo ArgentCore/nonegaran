@@ -21,7 +21,7 @@ Last updated: 2026-12-18
 
 ## Phase 2A — Stabilization
 
-Status: In Progress
+Status: Completed
 
 - [Confirmed] Fixed malformed CSS nesting in `frontend/src/app/globals.css`; `.skip-link` rules now apply.
 - [Confirmed] Fixed all 4 lint errors and 3 warnings (`ThemeToggle`, `DiscountBox`, `DiscountTicket`, `EmailPreview`, unused imports). `npm run lint` passes with 0 problems.
