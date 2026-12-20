@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation"
 import { getOrderById, orderStatusLabels } from "@/lib/data/orders"
 import { auth } from "@/auth"
+import { canAccessOrder } from "@/lib/order-access"
 import { PrintButton } from "@/components/orders/PrintButton"
 import type { ShippingAddress } from "@/lib/validations/order"
 
@@ -14,7 +15,8 @@ export default async function ReceiptPage({ params }: PageProps) {
   const order = await getOrderById(id)
 
   if (!order) notFound()
-  if (session?.user?.id && order.userId !== session.user.id) notFound()
+  const allowed = await canAccessOrder(order.id, order.userId, session?.user?.id ?? null)
+  if (!allowed) notFound()
 
   const address = order.shippingAddress as ShippingAddress
   const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0)

@@ -2,17 +2,19 @@
 
 import { auth } from "@/auth"
 import { prisma } from "@/lib/prisma"
+import { Prisma } from "@prisma/client"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
-import { checkoutSchema } from "@/lib/validations/order"
+import { checkoutSchema, type ShippingAddress } from "@/lib/validations/order"
 import { getActiveCart } from "@/lib/cart-server"
-import {
-  calculateDiscount,
-  getDiscountByCode,
-  getUserUsageCount,
-} from "@/lib/data/discounts"
-import { issueGiftCoupon } from "@/lib/actions/discount"
+import { calculateDiscount } from "@/lib/data/discounts"
+import { issueGiftCoupon } from "@/lib/gift-coupon"
+import { grantGuestOrderAccess } from "@/lib/order-access"
 import { sendOrderConfirmedEmail } from "@/lib/email-sender"
+
+const GUEST_PASSWORD_MARKER = "!unactivated"
+
+class OrderError extends Error {}
 
 export async function createOrder(formData: FormData) {
   const parsed = checkoutSchema.safeParse({
@@ -70,71 +72,112 @@ export async function createOrder(formData: FormData) {
     totalAmount += subtotal
   }
 
+  const isGuest = !session?.user?.id
   let userId = session?.user?.id
 
   if (!userId) {
     const guest = await getOrCreateGuestUser(parsed.data.contactEmail)
+    if (!guest) {
+      return {
+        error:
+          "این ایمیل قبلاً ثبت‌نام کرده است. لطفاً وارد شوید یا با ایمیل دیگری خرید کنید.",
+      }
+    }
     userId = guest.id
   }
 
-  let discountAmount = 0
-  let appliedDiscountId: string | null = null
   const discountCodeInput = String(formData.get("discountCode") ?? "")
     .trim()
     .toUpperCase()
 
-  if (discountCodeInput) {
-    const discount = await getDiscountByCode(discountCodeInput)
-    if (discount && (!discount.userId || discount.userId === userId)) {
-      const userUsage = await getUserUsageCount(discount.id, userId)
-      const calculation = calculateDiscount(discount, totalAmount, userUsage)
-      if (calculation.valid && calculation.discountAmount) {
-        discountAmount = calculation.discountAmount
-        appliedDiscountId = discount.id
-      }
-    }
-  }
-
-  const finalTotal = totalAmount - discountAmount
   let orderId = ""
+  let finalTotal = totalAmount
+  let discountAmount = 0
 
   try {
-    const order = await prisma.order.create({
-      data: {
-        userId,
-        status: "pending",
-        totalAmount: finalTotal,
-        discountAmount,
-        appliedDiscountId,
-        paymentMethod: "mock",
-        shippingAddress: parsed.data.shippingAddress,
-        items: { create: orderItems },
-      },
+    const order = await prisma.$transaction(async (tx) => {
+      let appliedDiscountId: string | null = null
+      const now = new Date()
+
+      if (discountCodeInput) {
+        const discount = await tx.discountCode.findUnique({
+          where: { code: discountCodeInput },
+          include: { user: { select: { id: true, email: true, name: true } } },
+        })
+
+        if (discount && (!discount.userId || discount.userId === userId)) {
+          const userUsage = await tx.order.count({
+            where: { appliedDiscountId: discount.id, userId },
+          })
+          const calculation = calculateDiscount(discount, totalAmount, userUsage)
+
+          if (calculation.valid && calculation.discountAmount) {
+            if (discount.usageLimit !== null) {
+              const claimed = await tx.discountCode.updateMany({
+                where: {
+                  id: discount.id,
+                  isActive: true,
+                  usageCount: { lt: discount.usageLimit },
+                  OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+                },
+                data: { usageCount: { increment: 1 } },
+              })
+              if (claimed.count === 0) {
+                throw new OrderError("سقف استفاده از این کد تخفیف تکمیل شده است.")
+              }
+            } else {
+              await tx.discountCode.update({
+                where: { id: discount.id },
+                data: { usageCount: { increment: 1 } },
+              })
+            }
+            discountAmount = calculation.discountAmount
+            appliedDiscountId = discount.id
+          }
+        }
+      }
+
+      finalTotal = totalAmount - discountAmount
+
+      const created = await tx.order.create({
+        data: {
+          userId,
+          status: "pending",
+          totalAmount: finalTotal,
+          discountAmount,
+          appliedDiscountId,
+          paymentMethod: "mock",
+          shippingAddress: parsed.data.shippingAddress,
+          items: { create: orderItems },
+        },
+      })
+
+      await tx.cartItem.deleteMany({ where: { cartId: cart.id } })
+
+      if (parsed.data.saveAddress) {
+        await saveUserAddress(tx, userId, parsed.data.shippingAddress)
+      }
+
+      return created
     })
     orderId = order.id
-
-    if (appliedDiscountId) {
-      await prisma.discountCode.update({
-        where: { id: appliedDiscountId },
-        data: { usageCount: { increment: 1 } },
-      })
+  } catch (e) {
+    if (e instanceof OrderError) {
+      return { error: e.message }
     }
-
-    await prisma.cartItem.deleteMany({ where: { cartId: cart.id } })
-
-    if (parsed.data.saveAddress) {
-      await saveUserAddress(userId, parsed.data.shippingAddress)
-    }
-  } catch {
     return { error: "خطایی در ثبت سفارش رخ داد. دوباره تلاش کنید." }
   }
 
   await issueGiftCoupon(orderId)
 
+  if (isGuest) {
+    await grantGuestOrderAccess(orderId)
+  }
+
   revalidatePath("/")
   revalidatePath("/sefaresh-ha")
   revalidatePath("/admin/discounts")
-  
+
   // ایمیل تأیید سفارش (fire-and-forget)
   const userEmail = parsed.data.contactEmail
   if (userEmail) {
@@ -156,29 +199,43 @@ export async function createOrder(formData: FormData) {
       }),
     })
   }
-redirect(`/sefaresh/thank-you/${orderId}`)
+  redirect(`/sefaresh/thank-you/${orderId}`)
 }
 
 async function getOrCreateGuestUser(email: string) {
   const normalized = email.trim().toLowerCase()
   const existing = await prisma.user.findUnique({ where: { email: normalized } })
-  if (existing) return existing
-  return prisma.user.create({
-    data: {
-      email: normalized,
-      passwordHash: "!unactivated",
-      role: "customer",
-      name: "مهمان",
-    },
-  })
+  if (existing) {
+    return existing.passwordHash === GUEST_PASSWORD_MARKER ? existing : null
+  }
+  try {
+    return await prisma.user.create({
+      data: {
+        email: normalized,
+        passwordHash: GUEST_PASSWORD_MARKER,
+        role: "customer",
+        name: "مهمان",
+      },
+    })
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+      const raced = await prisma.user.findUnique({ where: { email: normalized } })
+      return raced && raced.passwordHash === GUEST_PASSWORD_MARKER ? raced : null
+    }
+    throw e
+  }
 }
 
-async function saveUserAddress(userId: string, address: object) {
-  const user = await prisma.user.findUnique({ where: { id: userId } })
+async function saveUserAddress(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  address: ShippingAddress
+) {
+  const user = await tx.user.findUnique({ where: { id: userId } })
   const existing = (user?.savedAddresses as object[] | null) ?? []
   const isDuplicate = existing.some((a) => JSON.stringify(a) === JSON.stringify(address))
   if (isDuplicate) return
-  await prisma.user.update({
+  await tx.user.update({
     where: { id: userId },
     data: { savedAddresses: [...existing, address] },
   })

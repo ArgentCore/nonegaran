@@ -3,6 +3,7 @@ import Link from "next/link"
 import { getOrderById } from "@/lib/data/orders"
 import { getDiscountByCode } from "@/lib/data/discounts"
 import { auth } from "@/auth"
+import { canAccessOrder } from "@/lib/order-access"
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -14,7 +15,8 @@ export default async function ThankYouPage({ params }: PageProps) {
   const order = await getOrderById(id)
 
   if (!order) notFound()
-  if (session?.user?.id && order.userId !== session.user.id) notFound()
+  const allowed = await canAccessOrder(order.id, order.userId, session?.user?.id ?? null)
+  if (!allowed) notFound()
 
   const gift = await getDiscountByCode(`GIFT-${order.id.slice(0, 8).toUpperCase()}`)
 
