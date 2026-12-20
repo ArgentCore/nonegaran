@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 export default async function HomePage() {
   const featured = toOldBooks(await getFeaturedBooks(5));
   const [lead, ...rest] = featured;
+  const secondary = rest[0];
 
   return (
     <div className="flex flex-col gap-28 pb-28">
@@ -43,17 +44,21 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <div
-          className="relative mx-auto flex h-72 w-full max-w-sm items-end justify-center md:h-96"
-          aria-hidden
-        >
-          <div className="absolute right-[8%] bottom-0 w-[46%] -rotate-3">
-            <BookCover book={lead} emphasis="large" className="pointer-events-none" />
+        {lead && (
+          <div
+            className="relative mx-auto flex h-72 w-full max-w-sm items-end justify-center md:h-96"
+            aria-hidden
+          >
+            <div className="absolute right-[8%] bottom-0 w-[46%] -rotate-3">
+              <BookCover book={lead} emphasis="large" className="pointer-events-none" />
+            </div>
+            {secondary && (
+              <div className="absolute left-[6%] bottom-4 w-[38%] rotate-2 opacity-90">
+                <BookCover book={secondary} className="pointer-events-none" />
+              </div>
+            )}
           </div>
-          <div className="absolute left-[6%] bottom-4 w-[38%] rotate-2 opacity-90">
-            <BookCover book={rest[0]} className="pointer-events-none" />
-          </div>
-        </div>
+        )}
       </section>
 
       {/* ---------- New releases ---------- */}
@@ -68,16 +73,22 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
-          <div className="col-span-2">
-            <BookCover book={lead} emphasis="large" />
-          </div>
-          {rest.map((book) => (
-            <div key={book.slug} className="col-span-1">
-              <BookCover book={book} />
+        {lead ? (
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
+            <div className="col-span-2">
+              <BookCover book={lead} emphasis="large" />
             </div>
-          ))}
-        </div>
+            {rest.map((book) => (
+              <div key={book.slug} className="col-span-1">
+                <BookCover book={book} />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-[var(--text-muted)]">
+            هنوز کتابی برای نمایش نیست. به‌زودی کتاب‌های تازه اینجا قرار می‌گیرند.
+          </p>
+        )}
       </section>
 
       {/* ---------- Brand story ---------- */}
