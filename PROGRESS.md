@@ -45,7 +45,7 @@ Status: Completed
 - [Confirmed] Seed no longer hard-codes the admin password: uses `ADMIN_SEED_PASSWORD` or prints a random password once (`.env.example` updated).
 - [Confirmed] `npx tsc --noEmit`, `npm run lint` (0 problems) and `npm test` (11 files, 53 tests) pass.
 - [Confirmed] Production build on the local machine with PostgreSQL 16 (Docker, port 5433): `npm run build` passed — compile, TypeScript, page data, 52/52 static pages, all routes listed. No deprecation warning (`proxy.ts` in place).
-- [Needs Approval] Rewriting Git history to remove the old `REDACTED` password from earlier commits.
+- [Needs Approval] Rewriting Git history to remove the old default admin password from earlier commits.
 
 ---
 
@@ -104,7 +104,7 @@ Lint errors:
 6. `auth.ts` creates a second `PrismaClient` instead of using `src/lib/prisma.ts`, and imports it at module top level while `middleware.ts` imports `auth` (Edge runtime risk with Prisma engine).
 7. Rate limit map is unbounded (memory growth) and per-process only. Login does not normalize email to lowercase, while registration does.
 8. No security headers in `next.config.ts` (CSP, HSTS, X-Content-Type-Options, Referrer-Policy). Next 16 build warns that `middleware.ts` is deprecated in favor of `proxy.ts`.
-9. Default admin password `REDACTED` is hard-coded in `prisma/seed.ts` and present in Git history (already documented in `SECURITY.md`).
+9. Default admin password was hard-coded in `prisma/seed.ts` and is present in Git history (already documented in `SECURITY.md`).
 10. No CSRF/origin hardening beyond Server Actions defaults; no audit log.
 
 **Code / build quality**

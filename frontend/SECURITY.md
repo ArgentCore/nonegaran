@@ -39,7 +39,7 @@
 npx tsx scripts/change-admin-password.ts
 `
 
-هشدار: اگر seed را دوباره اجرا کنی (npx tsx prisma/seed.ts)، رمز admin به REDACTED برمی‌گردد.
+هشدار: اگر seed را دوباره اجرا کنی (npx tsx prisma/seed.ts)، رمز admin فقط وقتی عوض می‌شود که ADMIN_SEED_PASSWORD تنظیم شده باشد؛ در غیر این صورت حساب admin موجود دست نمی‌خورد و برای ساخت اولیه یک رمز تصادفی چاپ می‌شود.
 
 ## Reporting Security Issues
 این پروژه یک نمونه کار (portfolio) است. برای پروژه production:
@@ -50,12 +50,11 @@ npx tsx scripts/change-admin-password.ts
 
 ## Secret Leakage Warning
 
-رمز پیش‌فرض admin یعنی `REDACTED` در تاریخچه‌ی Git این ریپازیتوری ذخیره شده است
-(در فایل `prisma/seed.ts`، از commit bc9413e به بعد).
-این یک پروژه‌ی نمونه‌کار (portfolio) است و هرگز برای production استفاده نمی‌شود.
+رمز پیش‌فرض قدیمی admin در تاریخچه‌ی Git این ریپازیتوری ذخیره شده بود
+(در فایل `prisma/seed.ts`، از commit bc9413e به بعد) و دیگر در فایل‌های فعلی وجود ندارد.
+seed فعلی رمز را از `ADMIN_SEED_PASSWORD` می‌خواند یا یک رمز تصادفی می‌سازد.
 
-اگر روزی خواستید این repo را به production ببرید، قبل از هر کاری باید:
-1. تاریخچه‌ی Git را با BFG Repo-Cleaner یا git filter-repo پاکسازی کنید
-2. رمز admin را با `scripts/change-admin-password.ts` به رمز قوی تغییر دهید
-3. تمام کلیدهای API و متغیرهای .env را rotate کنید
-4. NEXTAUTH_SECRET را با مقدار تصادفی قوی (حداقل 32 کاراکتر) جایگزین کنید
+برای production:
+1. رمز admin را با `scripts/change-admin-password.ts` به رمز قوی تغییر دهید
+2. تمام کلیدهای API و متغیرهای .env را rotate کنید
+3. NEXTAUTH_SECRET را با مقدار تصادفی قوی (حداقل 32 کاراکتر) جایگزین کنید

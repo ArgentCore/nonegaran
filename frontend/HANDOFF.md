@@ -67,9 +67,8 @@
    راه‌حل: route group (panel) تا login بیرون layout محافظ بماند.
 4. Mojibake / Encoding: ویرایش فایل با Get-Content -Raw بدون -Encoding UTF8 → متن فارسی خراب شد.
    راه‌حل: قانون بخش ۳.
-5. رمز افشاشده در تاریخچه Git: REDACTED داخل prisma/seed.ts از commit bc9413e در تاریخچه ذخیره شده.
-   پذیرفته‌شده برای portfolio و مستند در SECURITY.md؛ قبل از هر استفاده production:
-   پاکسازی تاریخچه (BFG یا git filter-repo) + rotate همه رمزها و کلیدها.
+5. رمز افشاشده در تاریخچه Git: رمز پیش‌فرض admin داخل prisma/seed.ts از commit bc9413e در تاریخچه ذخیره شده بود.
+   seed فعلی رمز را از ADMIN_SEED_PASSWORD می‌خواند یا رمز تصادفی می‌سازد؛ رمز قدیمی باید rotate شود.
 
 ### درس‌های تکمیلی
 6. NextAuth v5 کد خطای سفارشی را در کوئری‌پارامتر code می‌فرستد (نه error)؛ صفحه login باید هر دو را بخواند.
