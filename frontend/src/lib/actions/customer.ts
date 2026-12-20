@@ -30,13 +30,33 @@ export async function registerCustomer(
     if (existing.passwordHash !== UNACTIVATED_HASH) {
       return { error: "این ایمیل قبلاً ثبت شده است. وارد شوید." }
     }
-    await prisma.user.update({
-      where: { id: existing.id },
-      data: {
-        passwordHash,
-        name: parsed.data.name || existing.name,
-      },
-    })
+
+    // حساب مهمان را از این ایمیل جدا می‌کنیم تا ثبت‌نام جدید سفارش‌های مهمان را به ارث نبرد.
+    const guestAlias = `guest-${existing.id}@guest.nonegaran.local`
+    try {
+      await prisma.$transaction([
+        prisma.user.update({
+          where: { id: existing.id },
+          data: {
+            email: guestAlias,
+            passwordHash: `!released:${globalThis.crypto.randomUUID()}`,
+          },
+        }),
+        prisma.user.create({
+          data: {
+            email: parsed.data.email,
+            passwordHash,
+            name: parsed.data.name || null,
+            role: "customer",
+          },
+        }),
+      ])
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+        return { error: "این ایمیل قبلاً ثبت شده است. وارد شوید." }
+      }
+      return { error: "خطایی در ثبت‌نام رخ داد. دوباره تلاش کنید." }
+    }
     return {}
   }
 

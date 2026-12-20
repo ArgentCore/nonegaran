@@ -1,9 +1,7 @@
 import NextAuth, { CredentialsSignin } from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 import bcrypt from "bcryptjs"
-import { PrismaClient } from "@prisma/client"
-
-const prisma = new PrismaClient()
+import { prisma } from "@/lib/prisma"
 
 class RateLimitSignin extends CredentialsSignin {
   code = "RATE_LIMITED"
@@ -12,11 +10,24 @@ class RateLimitSignin extends CredentialsSignin {
 const rateLimit = new Map<string, { count: number; resetAt: number }>()
 const MAX_ATTEMPTS = 5
 const WINDOW_MS = 15 * 60 * 1000
+const MAX_TRACKED_EMAILS = 1000
+
+function pruneRateLimit(now: number) {
+  for (const [key, entry] of rateLimit) {
+    if (now > entry.resetAt) rateLimit.delete(key)
+  }
+  while (rateLimit.size >= MAX_TRACKED_EMAILS) {
+    const oldest = rateLimit.keys().next().value
+    if (oldest === undefined) break
+    rateLimit.delete(oldest)
+  }
+}
 
 function checkRateLimit(email: string): boolean {
   const now = Date.now()
   const entry = rateLimit.get(email)
   if (!entry || now > entry.resetAt) {
+    if (rateLimit.size >= MAX_TRACKED_EMAILS) pruneRateLimit(now)
     rateLimit.set(email, { count: 0, resetAt: now + WINDOW_MS })
     return true
   }
@@ -42,10 +53,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         password: { label: "رمز عبور", type: "password" },
       },
       async authorize(credentials) {
-        const email = credentials?.email as string | undefined
+        const rawEmail = credentials?.email as string | undefined
         const password = credentials?.password as string | undefined
 
-        if (!email || !password) return null
+        if (!rawEmail || !password) return null
+
+        const email = rawEmail.trim().toLowerCase()
 
         if (!checkRateLimit(email)) {
           throw new RateLimitSignin()
@@ -67,7 +80,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         resetRateLimit(email)
 
-        // lazy import — فقط در authorize (Node runtime) اجرا می‌شود، نه middleware (Edge)
         try {
           const { mergeGuestCartToUser } = await import("@/lib/cart-server")
           await mergeGuestCartToUser(user.id)
