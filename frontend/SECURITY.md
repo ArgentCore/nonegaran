@@ -53,6 +53,7 @@ npx tsx scripts/change-admin-password.ts
 رمز پیش‌فرض قدیمی admin در تاریخچه‌ی Git این ریپازیتوری ذخیره شده بود
 (در فایل `prisma/seed.ts`، از commit bc9413e به بعد) و دیگر در فایل‌های فعلی وجود ندارد.
 seed فعلی رمز را از `ADMIN_SEED_PASSWORD` می‌خواند یا یک رمز تصادفی می‌سازد.
+رمز پیش‌فرض قدیمی rotate شده و دیگر معتبر نیست.
 
 برای production:
 1. رمز admin را با `scripts/change-admin-password.ts` به رمز قوی تغییر دهید

@@ -45,7 +45,8 @@ Status: Completed
 - [Confirmed] Seed no longer hard-codes the admin password: uses `ADMIN_SEED_PASSWORD` or prints a random password once (`.env.example` updated).
 - [Confirmed] `npx tsc --noEmit`, `npm run lint` (0 problems) and `npm test` (11 files, 53 tests) pass.
 - [Confirmed] Production build on the local machine with PostgreSQL 16 (Docker, port 5433): `npm run build` passed — compile, TypeScript, page data, 52/52 static pages, all routes listed. No deprecation warning (`proxy.ts` in place).
-- [Needs Approval] Rewriting Git history to remove the old default admin password from earlier commits.
+- [Confirmed] Default admin password is rotated in the local database; the old password was removed from all tracked files (commit `e9555ac`) and no longer works.
+- [Needs Approval] Rewriting Git history to remove the old default admin password from earlier commits. Optional now: the password is rotated and invalid; this only removes the old literal from public history.
 
 ---
 
