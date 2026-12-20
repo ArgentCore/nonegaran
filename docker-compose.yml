@@ -1,12 +1,11 @@
-
 services:
   postgres:
     image: postgres:16-alpine
     container_name: nonegaran-postgres
     environment:
       POSTGRES_USER: nonegaran
-      POSTGRES_PASSWORD: nonegaran_password
-      POSTGRES_DB: nonegaran_dev
+      POSTGRES_PASSWORD: nonegaran
+      POSTGRES_DB: nonegaran
     ports:
       - "5432:5432"
     volumes:

@@ -50,6 +50,21 @@ Status: Completed
 
 ---
 
+## Phase 2C — Documentation and CI
+
+Status: In Progress (files done; first CI run pending on GitHub)
+
+- [Confirmed] `README.md` rewritten: stack, repository layout, local setup, env vars table, commands, scripts, CI, security, and honest implementation status (no Laravel backend).
+- [Confirmed] `CONTRIBUTING.md` and `CHANGELOG.md` added.
+- [Confirmed] CI workflow `.github/workflows/ci.yml`: runs on push to `main` and pull requests; PostgreSQL 16 service; `npm ci`, `prisma db push`, `tsc --noEmit`, `lint`, `test`, `build`.
+- [Confirmed] `docs/decisions.md` unescaped and now renders as Markdown.
+- [Confirmed] `docker-compose.yml` aligned with `frontend/.env.example` (user, password and database `nonegaran`).
+- [Confirmed] `frontend/package-lock.json` completed with 86 missing platform-specific optional packages (e.g. Linux binaries for sharp and tailwind oxide); no package version changed, so `npm ci` works on Linux.
+- [Confirmed] Sandbox checks: `npm ci` pass; workflow YAML valid; `npx tsc --noEmit` pass; `npm run lint` 0 problems; `npm test` 11 files, 53 tests pass.
+- [Pending] First GitHub Actions CI run.
+
+---
+
 ## Phase 1 — Project Discovery and Assessment
 
 Status: Completed (report delivered, awaiting user decision on next phase)
