@@ -34,7 +34,7 @@ Status: Completed
 
 ## Phase 2B — Security and Data Integrity
 
-Status: In Progress (code done and checked; production build pending on local machine)
+Status: Completed
 
 - [Confirmed] Gift coupon creation moved out of the public server action file to `frontend/src/lib/gift-coupon.ts`; clients can no longer call `issueGiftCoupon`.
 - [Confirmed] Receipt and thank-you pages require the logged-in owner or the httpOnly `guest_orders` cookie set at checkout (`frontend/src/lib/order-access.ts`).
@@ -44,7 +44,7 @@ Status: In Progress (code done and checked; production build pending on local ma
 - [Confirmed] `middleware.ts` renamed to `proxy.ts`; security headers, `poweredByHeader: false`, and `images.remotePatterns` set in `next.config.ts`.
 - [Confirmed] Seed no longer hard-codes the admin password: uses `ADMIN_SEED_PASSWORD` or prints a random password once (`.env.example` updated).
 - [Confirmed] `npx tsc --noEmit`, `npm run lint` (0 problems) and `npm test` (11 files, 53 tests) pass.
-- [Pending] Run `npm run build` on the local machine with PostgreSQL.
+- [Confirmed] Production build on the local machine with PostgreSQL 16 (Docker, port 5433): `npm run build` passed — compile, TypeScript, page data, 52/52 static pages, all routes listed. No deprecation warning (`proxy.ts` in place).
 - [Needs Approval] Rewriting Git history to remove the old `REDACTED` password from earlier commits.
 
 ---
