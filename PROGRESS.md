@@ -46,7 +46,7 @@ Status: Completed
 - [Confirmed] `npx tsc --noEmit`, `npm run lint` (0 problems) and `npm test` (11 files, 53 tests) pass.
 - [Confirmed] Production build on the local machine with PostgreSQL 16 (Docker, port 5433): `npm run build` passed — compile, TypeScript, page data, 52/52 static pages, all routes listed. No deprecation warning (`proxy.ts` in place).
 - [Confirmed] Default admin password is rotated in the local database; the old password was removed from all tracked files and no longer works.
-- [In Progress] Git history rewrite: the old default admin password literal is replaced with `REDACTED` in all commits (verified: no match in any file or commit). Force push to `main` is pending on the local machine.
+- [Confirmed] Git history rewrite completed: the old default admin password literal is replaced with `REDACTED` in all commits; `main` force-pushed, temporary branch deleted, and no match remains in any file or commit.
 
 ---
 
