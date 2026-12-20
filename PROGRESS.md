@@ -52,7 +52,7 @@ Status: Completed
 
 ## Phase 2C — Documentation and CI
 
-Status: In Progress (files done; first CI run pending on GitHub)
+Status: Completed
 
 - [Confirmed] `README.md` rewritten: stack, repository layout, local setup, env vars table, commands, scripts, CI, security, and honest implementation status (no Laravel backend).
 - [Confirmed] `CONTRIBUTING.md` and `CHANGELOG.md` added.
@@ -64,7 +64,7 @@ Status: In Progress (files done; first CI run pending on GitHub)
 - [Confirmed] First CI run (push `31d3e0a`): install, `prisma db push`, typecheck, lint and tests passed; build failed on `/` with an empty database (`BookCover` got an undefined book).
 - [Confirmed] Fixed homepage empty state in `frontend/src/app/page.tsx`: hero covers render only when books exist and the new-releases section shows an honest message when there are no books.
 - [Confirmed] Reproduced CI conditions locally with a temporary PostgreSQL 19: build passes on an empty database and with seeded data (52/52 static pages); `tsc`, `lint` and tests pass.
-- [Pending] CI run after the homepage fix.
+- [Confirmed] CI run after the homepage fix passed all steps: install, schema push, typecheck, lint, unit tests and production build.
 
 ---
 
