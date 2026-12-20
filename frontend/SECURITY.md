@@ -51,7 +51,7 @@ npx tsx scripts/change-admin-password.ts
 ## Secret Leakage Warning
 
 رمز پیش‌فرض قدیمی admin در تاریخچه‌ی Git این ریپازیتوری ذخیره شده بود
-(در فایل `prisma/seed.ts`، از commit bc9413e به بعد) و دیگر در فایل‌های فعلی وجود ندارد.
+(در فایل `prisma/seed.ts`، در کامیت‌های قدیمی) و دیگر در فایل‌های فعلی وجود ندارد.
 seed فعلی رمز را از `ADMIN_SEED_PASSWORD` می‌خواند یا یک رمز تصادفی می‌سازد.
 رمز پیش‌فرض قدیمی rotate شده و دیگر معتبر نیست.
 

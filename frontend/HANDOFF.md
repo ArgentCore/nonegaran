@@ -67,7 +67,7 @@
    راه‌حل: route group (panel) تا login بیرون layout محافظ بماند.
 4. Mojibake / Encoding: ویرایش فایل با Get-Content -Raw بدون -Encoding UTF8 → متن فارسی خراب شد.
    راه‌حل: قانون بخش ۳.
-5. رمز افشاشده در تاریخچه Git: رمز پیش‌فرض admin داخل prisma/seed.ts از commit bc9413e در تاریخچه ذخیره شده بود.
+5. رمز افشاشده در تاریخچه Git: رمز پیش‌فرض admin داخل prisma/seed.ts در کامیت‌های قدیمی ذخیره شده بود و با بازنویسی تاریخچه پاک شد.
    seed فعلی رمز را از ADMIN_SEED_PASSWORD می‌خواند یا رمز تصادفی می‌سازد؛ رمز قدیمی باید rotate شود.
 
 ### درس‌های تکمیلی

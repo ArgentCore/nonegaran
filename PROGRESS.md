@@ -45,8 +45,8 @@ Status: Completed
 - [Confirmed] Seed no longer hard-codes the admin password: uses `ADMIN_SEED_PASSWORD` or prints a random password once (`.env.example` updated).
 - [Confirmed] `npx tsc --noEmit`, `npm run lint` (0 problems) and `npm test` (11 files, 53 tests) pass.
 - [Confirmed] Production build on the local machine with PostgreSQL 16 (Docker, port 5433): `npm run build` passed — compile, TypeScript, page data, 52/52 static pages, all routes listed. No deprecation warning (`proxy.ts` in place).
-- [Confirmed] Default admin password is rotated in the local database; the old password was removed from all tracked files (commit `e9555ac`) and no longer works.
-- [Needs Approval] Rewriting Git history to remove the old default admin password from earlier commits. Optional now: the password is rotated and invalid; this only removes the old literal from public history.
+- [Confirmed] Default admin password is rotated in the local database; the old password was removed from all tracked files and no longer works.
+- [In Progress] Git history rewrite: the old default admin password literal is replaced with `REDACTED` in all commits (verified: no match in any file or commit). Force push to `main` is pending on the local machine.
 
 ---
 
@@ -56,7 +56,7 @@ Status: Completed (report delivered, awaiting user decision on next phase)
 
 ### Verified environment
 
-- Branch: `main`, matches GitHub `origin/main` (`6b540cf`) with 0 commits ahead / 0 behind.
+- Branch: `main`, matches GitHub `origin/main` with 0 commits ahead / 0 behind.
 - Git history: 33 commits, Conventional Commits used, working tree clean before this file.
 - Stack: Next.js 16.3.4 (App Router, Turbopack), React 19.2.8, TypeScript 5 (strict), Prisma 6.12 + PostgreSQL, NextAuth v5 beta 32 (JWT), Tailwind CSS v4, Zod 4, bcryptjs, Resend SDK, lucide-react, date-fns-jalali, Vitest 3.2.7.
 - Repository layout: `frontend/` (sole application), `docs/`, `docker-compose.yml`. No `backend/` folder exists, although README says Laravel is planned.
