@@ -1,5 +1,6 @@
 import { PrismaClient, BookStatus, BookSize, CoverTone, UserRole } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import { randomBytes } from 'node:crypto'
 import { allBooks } from '../src/data/books'
 
 const prisma = new PrismaClient()
@@ -107,18 +108,29 @@ async function main() {
   }
   console.log(`✅ Upserted ${allBooks.length} books (exact match with src/data/books.ts)`)
 
-  const passwordHash = await bcrypt.hash('REDACTED', 10)
-  await prisma.user.upsert({
-    where: { email: 'admin@nonegaran.local' },
-    update: {},
-    create: {
-      email: 'admin@nonegaran.local',
-      passwordHash,
-      role: UserRole.admin,
-      name: 'مدیر نونگاران',
-    },
-  })
-  console.log('✅ Admin user ensured')
+  const adminEmail = 'admin@nonegaran.local'
+  const existingAdmin = await prisma.user.findUnique({ where: { email: adminEmail } })
+  if (existingAdmin) {
+    console.log('✅ Admin user already exists (password unchanged)')
+  } else {
+    const envPassword = process.env.ADMIN_SEED_PASSWORD
+    const adminPassword =
+      envPassword && envPassword.length >= 8 ? envPassword : randomBytes(12).toString('base64url')
+    const passwordHash = await bcrypt.hash(adminPassword, 10)
+    await prisma.user.create({
+      data: {
+        email: adminEmail,
+        passwordHash,
+        role: UserRole.admin,
+        name: 'مدیر نونگاران',
+      },
+    })
+    console.log(`✅ Admin user created: ${adminEmail}`)
+    if (!envPassword) {
+      console.log(`   Generated password: ${adminPassword}`)
+      console.log('   Set ADMIN_SEED_PASSWORD before the first seed to choose your own password.')
+    }
+  }
 
   console.log('🎉 Seed completed from single source of truth!')
 }

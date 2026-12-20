@@ -31,7 +31,7 @@
 - فایل‌های .md: BOM بی‌ضرر است ولی ترجیح بدون BOM.
 
 ## ۴) معماری امنیتی (۳ لایه + rate limit)
-1. src/middleware.ts — محافظ /admin/* به‌جز /admin/login؛ بدون session → redirect به login
+1. src/proxy.ts — محافظ /admin/* به‌جز /admin/login؛ بدون session → redirect به login
 2. src/app/admin/(panel)/layout.tsx — بررسی سمت سرور؛ غیرadmin → redirect("/")
    نکته: صفحه login بیرون route group یعنی (panel) است تا redirect loop نشود
 3. requireAdmin() در ابتدای هر Server Action؛ در صورت نقص → return { error: "دسترسی غیرمجاز" }

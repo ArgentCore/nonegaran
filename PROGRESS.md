@@ -2,7 +2,7 @@
 
 Central development progress log. Status values: Completed / In Progress / Pending / Blocked / Needs Approval.
 
-Last updated: 2026-12-18
+Last updated: 2026-12-20
 
 ---
 
@@ -28,7 +28,24 @@ Status: Completed
 - [Confirmed] Added root `error.tsx` and homepage metadata; added `frontend/.env.example`.
 - [Confirmed] `npx tsc --noEmit` passes; `npm test` passes (11 files, 53 tests).
 - [Confirmed] Production build with PostgreSQL 16 (Docker on user's Windows machine, port 5433): `prisma db push` and `prisma db seed` succeeded; `npm run build` passed — compile, TypeScript, page data, 52/52 static pages, all routes listed. The only warning is the Next 16 `middleware` → `proxy` deprecation.
-- [Pending] Security and data-integrity fixes (Phase 2B).
+- [Confirmed] Security and data-integrity fixes (Phase 2B) completed; see the next section.
+
+---
+
+## Phase 2B — Security and Data Integrity
+
+Status: In Progress (code done and checked; production build pending on local machine)
+
+- [Confirmed] Gift coupon creation moved out of the public server action file to `frontend/src/lib/gift-coupon.ts`; clients can no longer call `issueGiftCoupon`.
+- [Confirmed] Receipt and thank-you pages require the logged-in owner or the httpOnly `guest_orders` cookie set at checkout (`frontend/src/lib/order-access.ts`).
+- [Confirmed] Registration no longer inherits guest accounts: the guest account email is moved to an internal alias before the new account is created. Checkout with an already-registered email asks the customer to sign in.
+- [Confirmed] Order creation runs in one transaction: discount usage is claimed atomically, and order, cart clear and address save commit together.
+- [Confirmed] `auth.ts` uses the shared Prisma client, normalizes email to lowercase, and bounds the rate-limit map to 1000 entries.
+- [Confirmed] `middleware.ts` renamed to `proxy.ts`; security headers, `poweredByHeader: false`, and `images.remotePatterns` set in `next.config.ts`.
+- [Confirmed] Seed no longer hard-codes the admin password: uses `ADMIN_SEED_PASSWORD` or prints a random password once (`.env.example` updated).
+- [Confirmed] `npx tsc --noEmit`, `npm run lint` (0 problems) and `npm test` (11 files, 53 tests) pass.
+- [Pending] Run `npm run build` on the local machine with PostgreSQL.
+- [Needs Approval] Rewriting Git history to remove the old `REDACTED` password from earlier commits.
 
 ---
 
