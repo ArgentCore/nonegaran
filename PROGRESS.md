@@ -68,6 +68,19 @@ Status: Completed
 
 ---
 
+## Phase 2D — Tests for Orders, Auth and Guest Access
+
+Status: Completed
+
+- [Confirmed] Added `frontend/src/lib/__tests__/order-actions.test.ts` (17 tests): validation, empty cart, missing/unpublished/out-of-stock books, logged-in checkout, guest checkout (new email, existing guest, registered email rejected, P2002 race), discount claims (percentage with limit, fixed without limit, other user's code, limit race), address saving, transaction failure.
+- [Confirmed] Added `frontend/src/lib/__tests__/auth-authorize.test.ts` (12 tests): missing credentials, email normalization, unknown user, guest and released accounts rejected, wrong password, rate limit after 5 failures, reset on success, cart merge failure does not block login, jwt and session callbacks.
+- [Confirmed] Added `frontend/src/lib/__tests__/admin-guard.test.ts` (3 tests): `requireAdmin` redirects guests and customers and returns the admin user.
+- [Confirmed] Added `frontend/src/lib/__tests__/order-access.test.ts` (11 tests): owner and non-owner access, guest cookie access, cookie parsing, cookie flags, append, duplicate skip, 20-order cap.
+- [Confirmed] Added `frontend/src/lib/__tests__/customer-register.test.ts` (7 tests): invalid input, active email rejected, guest account released before new account, new account creation, P2002 mapping, generic database errors.
+- [Confirmed] `npx tsc --noEmit` pass; `npm run lint` 0 problems; `npm test` 16 files, 103 tests pass (50 new tests).
+
+---
+
 ## Phase 1 — Project Discovery and Assessment
 
 Status: Completed (report delivered, awaiting user decision on next phase)

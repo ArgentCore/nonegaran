@@ -7,6 +7,7 @@
 ## [Unreleased]
 
 ### Added
+- تست‌های سطح action برای ساخت سفارش، ورود و محدودیت تلاش، دسترسی مهمان به رسید، نگهبان ادمین و ثبت‌نام مشتری (۵۰ تست جدید؛ مجموع ۱۰۳ تست در ۱۶ فایل).
 - ورک‌فلو CI در `.github/workflows/ci.yml` با سرویس PostgreSQL 16: `npm ci`، `prisma db push`، `tsc --noEmit`، `lint`، `test`، `build`.
 - فایل‌های `CONTRIBUTING.md` و `CHANGELOG.md`.
 - `README.md` بازنویسی شد: راه‌اندازی محلی، متغیرهای محیطی، دستورها و وضعیت واقعی پیاده‌سازی.
