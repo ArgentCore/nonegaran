@@ -61,7 +61,10 @@ Status: In Progress (files done; first CI run pending on GitHub)
 - [Confirmed] `docker-compose.yml` aligned with `frontend/.env.example` (user, password and database `nonegaran`).
 - [Confirmed] `frontend/package-lock.json` completed with 86 missing platform-specific optional packages (e.g. Linux binaries for sharp and tailwind oxide); no package version changed, so `npm ci` works on Linux.
 - [Confirmed] Sandbox checks: `npm ci` pass; workflow YAML valid; `npx tsc --noEmit` pass; `npm run lint` 0 problems; `npm test` 11 files, 53 tests pass.
-- [Pending] First GitHub Actions CI run.
+- [Confirmed] First CI run (push `31d3e0a`): install, `prisma db push`, typecheck, lint and tests passed; build failed on `/` with an empty database (`BookCover` got an undefined book).
+- [Confirmed] Fixed homepage empty state in `frontend/src/app/page.tsx`: hero covers render only when books exist and the new-releases section shows an honest message when there are no books.
+- [Confirmed] Reproduced CI conditions locally with a temporary PostgreSQL 19: build passes on an empty database and with seeded data (52/52 static pages); `tsc`, `lint` and tests pass.
+- [Pending] CI run after the homepage fix.
 
 ---
 
